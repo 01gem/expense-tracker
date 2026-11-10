@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.gem.expensetracker.data.*
 import com.gem.expensetracker.export.ExcelExporter
+import com.gem.expensetracker.util.toTitleCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -113,7 +114,7 @@ class ExpenseViewModel(private val repository: ExpenseRepository) : ViewModel() 
                     val totalMonthAmount = expenses.sumOf { it.amount }
                     if (totalMonthAmount == 0.0) return@map emptyList()
 
-                    expenses.groupBy { it.category }
+                    expenses.groupBy { it.category.toTitleCase() }
                         .map { (categoryName, categoryExpenses) ->
                             val categoryTotal = categoryExpenses.sumOf { it.amount }
                             CategoryBreakdown(

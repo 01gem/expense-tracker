@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.gem.expensetracker.ui.theme.FintechAccent
 import com.gem.expensetracker.ui.theme.FintechWhite
 import com.gem.expensetracker.util.CurrencyUtils
+import com.gem.expensetracker.util.toTitleCase
 import com.gem.expensetracker.viewmodel.ExpenseViewModel
 import java.time.LocalDate
 import java.time.ZoneId
@@ -145,12 +146,7 @@ fun AddExpenseScreen(
         Button(
             onClick = {
                 val amountVal = amount.toDoubleOrNull() ?: 0.0
-                val trimmedCategory = category.trim()
-                val sanitizedCategory = if (trimmedCategory.isBlank()) {
-                    "Uncategorized"
-                } else {
-                    trimmedCategory.lowercase().replaceFirstChar { it.uppercase() }
-                }
+                val sanitizedCategory = category.toTitleCase()
 
                 viewModel.addExpense(
                     amount = amountVal,

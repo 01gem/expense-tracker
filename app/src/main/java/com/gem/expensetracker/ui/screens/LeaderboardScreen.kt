@@ -17,6 +17,7 @@ import com.gem.expensetracker.ui.components.EmptyState
 import com.gem.expensetracker.ui.theme.FintechAccent
 import com.gem.expensetracker.ui.theme.FintechDarkGray
 import com.gem.expensetracker.util.CurrencyUtils
+import com.gem.expensetracker.util.toTitleCase
 import com.gem.expensetracker.viewmodel.ExpenseViewModel
 import com.gem.expensetracker.viewmodel.LeaderboardType
 import java.time.YearMonth
@@ -98,7 +99,7 @@ fun LeaderboardScreen(
                         itemsIndexed(categoryLeaderboard) { index, entry ->
                             LeaderboardItem(
                                 rank = index + 1,
-                                label = entry.category.lowercase().replaceFirstChar { it.uppercase() },
+                                label = entry.category.toTitleCase(),
                                 amount = entry.total
                             )
                         }

@@ -33,10 +33,10 @@ interface ExpenseDao {
     @Query("SELECT DISTINCT substr(date,1,4) AS year FROM expenses ORDER BY year DESC")
     fun getAvailableYears(): Flow<List<String>>
 
-    @Query("SELECT category, SUM(amount) AS total FROM expenses GROUP BY category ORDER BY total DESC")
+    @Query("SELECT MIN(category) AS category, SUM(amount) AS total FROM expenses GROUP BY LOWER(TRIM(category)) ORDER BY total DESC")
     fun getCategoryLeaderboard(): Flow<List<CategoryTotal>>
 
-    @Query("SELECT category, SUM(amount) AS total FROM expenses WHERE substr(date,1,4) = :year GROUP BY category ORDER BY total DESC")
+    @Query("SELECT MIN(category) AS category, SUM(amount) AS total FROM expenses WHERE substr(date,1,4) = :year GROUP BY LOWER(TRIM(category)) ORDER BY total DESC")
     fun getCategoryLeaderboardForYear(year: String): Flow<List<CategoryTotal>>
 
     @Query("SELECT substr(date,1,4) AS year, SUM(amount) AS total FROM expenses GROUP BY year ORDER BY total DESC")
