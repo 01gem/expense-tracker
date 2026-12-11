@@ -64,3 +64,9 @@ desktop.ini
 # AI / IDE scratch artifacts
 .artifacts/
 sc.txt
+
+# Local perf-check scripts and reports
+_perfcheck/
+
+Claude outputs
+outputs

@@ -61,8 +61,7 @@ fun AppNavigationBar(
                     onClick = { onTabSelected(NavigationTab.ADD) },
                     modifier = Modifier.size(52.dp),
                     shape = CircleShape,
-                    color = FintechAccent,
-                    shadowElevation = 4.dp
+                    color = FintechAccent
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(

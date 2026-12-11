@@ -45,9 +45,6 @@ class ExpenseViewModel(private val repository: ExpenseRepository) : ViewModel() 
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), listOf(Year.now().toString()))
 
-    val allExpenses: StateFlow<List<Expense>> = repository.getAll()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
     // Leaderboard state
     val leaderboardType = MutableStateFlow(LeaderboardType.CATEGORY)
     val leaderboardYear = MutableStateFlow(Year.now().toString())
@@ -106,6 +103,13 @@ class ExpenseViewModel(private val repository: ExpenseRepository) : ViewModel() 
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
         }
     }
+
+    fun expensesOnDate(date: String): Flow<List<Expense>> = repository.getByDate(date)
+
+    fun daysWithEntries(yearMonth: String): Flow<Set<Int>> =
+        repository.getDatesInMonth(yearMonth)
+            .map { dates -> dates.mapNotNull { it.takeLast(2).toIntOrNull() }.toSet() }
+            .flowOn(Dispatchers.Default)
 
     fun categoryBreakdownForMonth(yearMonth: String): StateFlow<List<CategoryBreakdown>> {
         return categoryBreakdownCache.getOrPut(yearMonth) {

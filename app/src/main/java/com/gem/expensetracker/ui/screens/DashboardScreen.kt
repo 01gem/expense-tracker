@@ -1,7 +1,7 @@
 package com.gem.expensetracker.ui.screens
 
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,9 +29,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,6 +44,10 @@ import com.gem.expensetracker.viewmodel.ExpenseViewModel
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
+
+private val PH_ZONE: ZoneId = ZoneId.of("Asia/Manila")
+private val YEAR_MONTH_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM")
 
 @Composable
 fun DashboardScreen(
@@ -51,19 +55,11 @@ fun DashboardScreen(
     modifier: Modifier = Modifier,
     onMonthClick: (String) -> Unit = {}
 ) {
-    val phZone = ZoneId.of("Asia/Manila")
     val yearTotal by viewModel.yearTotal.collectAsStateWithLifecycle()
     val monthlyTotals by viewModel.monthlyTotals.collectAsStateWithLifecycle()
     val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle()
 
-    val animatedTotal by animateFloatAsState(
-        targetValue = yearTotal.toFloat(),
-        animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing),
-        label = "yearTotal"
-    )
-
-    val today = LocalDate.now(phZone)
-    val currentMonth = today.format(DateTimeFormatter.ofPattern("yyyy-MM"))
+    val currentMonth = remember { LocalDate.now(PH_ZONE).format(YEAR_MONTH_FORMAT) }
 
     Column(
         modifier = modifier
@@ -111,26 +107,7 @@ fun DashboardScreen(
                 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = CurrencyUtils.formatPeso(animatedTotal.toDouble()),
-                        style = MaterialTheme.typography.displayMedium,
-                        fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    
-                    Spacer(modifier = Modifier.width(12.dp))
-                    
-                    // Accent Indicator
-                    Box(
-                        modifier = Modifier
-                            .size(width = 4.dp, height = 40.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.primary,
-                                shape = RoundedCornerShape(2.dp)
-                            )
-                    )
-                }
+                AnimatedYearTotal(yearTotal = yearTotal)
             }
         }
 
@@ -141,6 +118,7 @@ fun DashboardScreen(
         ) {
             GlowingLineChart(
                 monthlyTotals = monthlyTotals,
+                year = selectedYear,
                 currentMonth = currentMonth,
                 onMonthClick = onMonthClick,
                 modifier = Modifier
@@ -156,6 +134,7 @@ fun DashboardScreen(
         ) {
             MonthGrid(
                 monthlyTotals = monthlyTotals,
+                year = selectedYear,
                 currentMonth = currentMonth,
                 onMonthClick = onMonthClick,
                 modifier = Modifier
@@ -179,5 +158,39 @@ fun DashboardScreen(
                 )
             }
         }
+    }
+}
+
+/**
+ * Owns the count-up animation so that only this Row recomposes on each animation frame,
+ * instead of the whole dashboard (chart, month grid, cards).
+ */
+@Composable
+private fun AnimatedYearTotal(yearTotal: Double) {
+    val animatedCents by animateIntAsState(
+        targetValue = (yearTotal * 100).roundToInt(),
+        animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing),
+        label = "yearTotal"
+    )
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = CurrencyUtils.formatPeso(animatedCents / 100.0),
+            style = MaterialTheme.typography.displayMedium,
+            fontWeight = FontWeight.Black,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        // Accent Indicator
+        Box(
+            modifier = Modifier
+                .size(width = 4.dp, height = 40.dp)
+                .background(
+                    color = MaterialTheme.colorScheme.primary,
+                    shape = RoundedCornerShape(2.dp)
+                )
+        )
     }
 }

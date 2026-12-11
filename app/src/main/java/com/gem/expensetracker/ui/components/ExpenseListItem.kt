@@ -34,6 +34,8 @@ fun ExpenseListItem(
     showCategoryColor: Boolean = true
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    val formattedAmount = remember(expense.amount) { CurrencyUtils.formatPeso(expense.amount) }
+    val stripeColor = remember(expense.category) { categoryColor(expense.category) }
 
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = {
@@ -80,7 +82,7 @@ fun ExpenseListItem(
                         modifier = Modifier
                             .width(6.dp)
                             .fillMaxHeight()
-                            .background(categoryColor(expense.category))
+                            .background(stripeColor)
                     )
                 }
                 
@@ -105,7 +107,7 @@ fun ExpenseListItem(
                 }
 
                 Text(
-                    text = CurrencyUtils.formatPeso(expense.amount),
+                    text = formattedAmount,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.primary,
@@ -119,7 +121,7 @@ fun ExpenseListItem(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete expense?") },
-            text = { Text("Delete this ${CurrencyUtils.formatPeso(expense.amount)} expense in ${expense.category}?") },
+            text = { Text("Delete this $formattedAmount expense in ${expense.category}?") },
             confirmButton = {
                 TextButton(
                     onClick = { onDelete(); showDeleteConfirm = false },

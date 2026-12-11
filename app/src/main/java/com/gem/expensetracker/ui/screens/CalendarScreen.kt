@@ -1,7 +1,6 @@
 package com.gem.expensetracker.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,24 +42,20 @@ fun CalendarScreen(
 ) {
     val phZone = ZoneId.of("Asia/Manila")
     val availableYears by viewModel.availableYears.collectAsStateWithLifecycle()
-    val allExpenses by viewModel.allExpenses.collectAsStateWithLifecycle()
-    
+
     var selectedDate by remember { mutableStateOf(LocalDate.now(phZone)) }
     var viewingMonth by remember { mutableStateOf(YearMonth.now(phZone)) }
     var showJumpDialog by remember { mutableStateOf(false) }
 
-    val filteredExpenses = remember(allExpenses, selectedDate) {
-        val dateStr = selectedDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
-        allExpenses.filter { it.date == dateStr }
-    }
+    // Only the selected day's expenses are queried, not the whole table.
+    // LocalDate.toString() is ISO "yyyy-MM-dd", matching the stored date column.
+    val dateStr = remember(selectedDate) { selectedDate.toString() }
+    val filteredExpenses by remember(dateStr) { viewModel.expensesOnDate(dateStr) }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
 
-    // Days in current viewing month that have entries
-    val daysWithEntries = remember(allExpenses, viewingMonth) {
-        allExpenses
-            .filter { it.date.startsWith(viewingMonth.toString()) }
-            .map { LocalDate.parse(it.date).dayOfMonth }
-            .toSet()
-    }
+    // Days in current viewing month that have entries (computed off the main thread)
+    val daysWithEntries by remember(viewingMonth) { viewModel.daysWithEntries(viewingMonth.toString()) }
+        .collectAsStateWithLifecycle(initialValue = emptySet())
 
     Column(modifier = modifier.fillMaxSize()) {
         // Jump Navigation Header

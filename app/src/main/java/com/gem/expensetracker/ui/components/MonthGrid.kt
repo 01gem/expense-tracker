@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,16 +24,18 @@ import java.util.Locale
 @Composable
 fun MonthGrid(
     monthlyTotals: List<MonthlyTotal>,
-    currentMonth: String, // format "yyyy-MM"
+    year: String, // the year being displayed, "yyyy"
+    currentMonth: String, // today's month, format "yyyy-MM" (highlighted only if it's in [year])
     onMonthClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val year = currentMonth.take(4)
-    val monthEntries = (1..12).map { month ->
-        val monthStr = "%s-%02d".format(year, month)
-        val total = monthlyTotals.find { it.month == monthStr }?.total ?: 0.0
-        val label = Month.of(month).getDisplayName(TextStyle.SHORT, Locale.getDefault())
-        MonthEntry(monthStr, label, total)
+    val monthEntries = remember(monthlyTotals, year) {
+        val byMonth = monthlyTotals.associate { it.month to it.total }
+        (1..12).map { month ->
+            val monthStr = "$year-${month.toString().padStart(2, '0')}"
+            val label = Month.of(month).getDisplayName(TextStyle.SHORT, Locale.getDefault())
+            MonthEntry(monthStr, label, byMonth[monthStr] ?: 0.0)
+        }
     }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {

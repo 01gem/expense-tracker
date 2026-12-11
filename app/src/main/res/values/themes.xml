@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.ExpenseTracker" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Dark base so the window itself paints the app background once (no white flash,
+         no second full-screen layer from the Scaffold). -->
+    <style name="Theme.ExpenseTracker" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fintech_black</item>
+    </style>
 </resources>

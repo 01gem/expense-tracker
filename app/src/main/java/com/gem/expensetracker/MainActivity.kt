@@ -5,11 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -57,6 +53,10 @@ class MainActivity : ComponentActivity() {
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+                    // The window background (themes.xml) already paints #121212, so the
+                    // Scaffold doesn't paint a second full-screen layer on top of it.
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onBackground,
                     topBar = {
                         Surface(
                             modifier = Modifier
@@ -64,8 +64,7 @@ class MainActivity : ComponentActivity() {
                                 .statusBarsPadding(),
                             shape = RoundedCornerShape(24.dp),
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            tonalElevation = 4.dp,
-                            shadowElevation = 8.dp
+                            tonalElevation = 4.dp
                         ) {
                             CenterAlignedTopAppBar(
                                 title = {
@@ -91,14 +90,11 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 ) { innerPadding ->
-                    AnimatedContent(
-                        targetState = selectedTab to detailMonth,
-                        transitionSpec = {
-                            fadeIn(tween(200)) togetherWith fadeOut(tween(150))
-                        },
-                        label = "screenTransition"
-                    ) { (tab, month) ->
-                        when (tab) {
+                    // Instant screen switch: a cross-fade renders both screens into
+                    // full-screen offscreen layers, which is expensive on the A12's GPU.
+                    val month = detailMonth
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        when (selectedTab) {
                             NavigationTab.HOME -> {
                                 if (month != null) {
                                     MonthDetailScreen(
